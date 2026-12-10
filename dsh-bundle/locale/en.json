@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Novel to TXT downloader",
+    "description": "Provides the download_novel_txt agent tool (works in Desktop and DSH-GO mobile sessions) and mobile-friendly web routes under /novel-downloader for downloading any web novel URL as a clean UTF-8 TXT file."
+  }
+}

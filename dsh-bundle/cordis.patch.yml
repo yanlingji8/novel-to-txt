@@ -1,0 +1,4 @@
+- insert:
+    - id: novel-downloader
+      name: '@local/novel-downloader'
+      config: {}

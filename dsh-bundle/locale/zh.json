@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "小说整本下载器 (Novel to TXT)",
+    "description": "提供 download_novel_txt 工具（支持桌面端与手机 DSH-GO 直接发小说网址整本抓包转 TXT）以及 /novel-downloader 手机自适应网页控制台与本地下载直链。"
+  }
+}

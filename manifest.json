@@ -1,0 +1,36 @@
+{
+	"manifest_version": 3,
+	"name": "小说整本下载器 (Novel to TXT)",
+	"version": "1.0.0",
+	"description": "从网页自动识别小说目录与正文，清理广告并整本下载保存为本地 UTF-8 TXT 文件。",
+	"permissions": [
+		"activeTab",
+		"storage",
+		"downloads",
+		"offscreen",
+		"alarms",
+		"scripting",
+		"unlimitedStorage"
+	],
+	"host_permissions": [
+		"<all_urls>"
+	],
+	"action": {
+		"default_popup": "popup.html",
+		"default_title": "小说整本下载为 TXT",
+		"default_icon": {
+			"16": "icons/icon16.png",
+			"48": "icons/icon48.png",
+			"128": "icons/icon128.png"
+		}
+	},
+	"icons": {
+		"16": "icons/icon16.png",
+		"48": "icons/icon48.png",
+		"128": "icons/icon128.png"
+	},
+	"background": {
+		"service_worker": "background.js",
+		"type": "module"
+	}
+}

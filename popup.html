@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>小说整本下载器</title>
+	<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+	<div class="app">
+		<header class="header">
+			<div class="brand">
+				<span class="badge">TXT</span>
+				<h1>小说整本下载器</h1>
+			</div>
+			<button id="btnRescan" class="icon-btn" title="重新识别当前页面">刷新识别</button>
+		</header>
+
+		<!-- Current Page Detection Card -->
+		<section class="card" id="detectCard">
+			<div class="card-title">当前网页识别</div>
+			<div id="detectLoading" class="muted">正在识别当前小说页面...</div>
+			<div id="detectResult" class="hidden">
+				<div class="meta-row">
+					<label>书名</label>
+					<input id="bookTitle" type="text" placeholder="未识别到书名，可手动输入" />
+				</div>
+				<div class="meta-row">
+					<label>作者</label>
+					<input id="bookAuthor" type="text" placeholder="未知作者" />
+				</div>
+				<div class="pill-row">
+					<span id="pageTypePill" class="pill">-</span>
+					<span id="chapterCountText" class="muted"></span>
+				</div>
+				<div id="tocHint" class="hint hidden"></div>
+			</div>
+			<div id="detectError" class="error-box hidden"></div>
+		</section>
+
+		<!-- Download Options -->
+		<section class="card">
+			<div class="card-title">抓取与排版设置</div>
+			<div class="grid-2">
+				<label class="field">
+					<span>并发数</span>
+					<input id="optConcurrency" type="number" min="1" max="8" value="3" />
+				</label>
+				<label class="field">
+					<span>间隔 (ms)</span>
+					<input id="optDelay" type="number" min="0" max="5000" step="50" value="200" />
+				</label>
+			</div>
+			<div class="checks">
+				<label class="check"><input id="optRemoveNoise" type="checkbox" checked /> 自动过滤广告/网址/求票等杂行</label>
+				<label class="check"><input id="optIndent" type="checkbox" checked /> 段落首行全角缩进（适配本地阅读器）</label>
+				<label class="check"><input id="optWithBom" type="checkbox" /> 附加 UTF-8 BOM（兼容老旧 Windows 记事本/老阅读器）</label>
+			</div>
+
+			<details class="advanced">
+				<summary>高级：当前站点自定义 CSS 选择器（兼容冷门网站）</summary>
+				<div class="adv-body">
+					<label class="field">
+						<span>目录容器选择器（如 <code>#list</code>, <code>.chapter-list</code>）</span>
+						<input id="optTocSelector" type="text" placeholder="留空则自动识别" />
+					</label>
+					<label class="field">
+						<span>正文容器选择器（如 <code>#content</code>, <code>.read-content</code>）</span>
+						<input id="optContentSelector" type="text" placeholder="留空则自动识别" />
+					</label>
+					<button id="btnSaveRule" class="secondary-btn small-btn" type="button">保存此站点规则并重新识别</button>
+				</div>
+			</details>
+		</section>
+
+		<!-- Action & Progress -->
+		<section class="card">
+			<div id="progressArea" class="hidden">
+				<div class="progress-head">
+					<span id="statusText">准备中...</span>
+					<span id="progressPct">0%</span>
+				</div>
+				<div class="progress-bar">
+					<div id="progressFill" class="progress-fill" style="width: 0%"></div>
+				</div>
+			</div>
+
+			<div class="actions">
+				<button id="btnStart" class="primary-btn" disabled>整本下载为 TXT</button>
+				<div id="runningControls" class="btn-row hidden">
+					<button id="btnPause" class="secondary-btn">暂停</button>
+					<button id="btnExportNow" class="secondary-btn">先导出已下章节</button>
+				</div>
+				<div id="pausedControls" class="btn-row hidden">
+					<button id="btnResume" class="primary-btn">继续下载</button>
+					<button id="btnRetryFailed" class="secondary-btn hidden">重试失败章节</button>
+					<button id="btnExport" class="secondary-btn">导出 TXT</button>
+					<button id="btnClear" class="danger-btn">清空</button>
+				</div>
+			</div>
+		</section>
+	</div>
+	<script type="module" src="popup.js"></script>
+</body>
+</html>
