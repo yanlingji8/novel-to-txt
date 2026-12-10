@@ -1,0 +1,34 @@
+{
+	"name": "@yanlingji8/novel-to-txt",
+	"version": "1.1.0",
+	"description": "Download full web novels to clean UTF-8 TXT from DSH / DSH-GO or mobile browser.",
+	"type": "module",
+	"exports": {
+		".": "./dsh-bundle/index.js",
+		"./locale/*.json": "./dsh-bundle/locale/*.json",
+		"./icon": "./dsh-bundle/icon.svg",
+		"./package.json": "./package.json"
+	},
+	"icon": "./dsh-bundle/icon.svg",
+	"files": [
+		"dsh-bundle/index.js",
+		"dsh-bundle/cordis.patch.yml",
+		"dsh-bundle/icon.svg",
+		"dsh-bundle/locale/*.json",
+		"cordis.patch.yml",
+		"lib/*.js",
+		"skill/SKILL.md",
+		"scripts/cli.mjs",
+		"README.md"
+	],
+	"scripts": {
+		"test": "node --test tests/*.test.js",
+		"build:userscript": "node scripts/build-userscript.mjs"
+	},
+	"dsh": {
+		"manifestVersion": 1,
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		}
+	}
+}

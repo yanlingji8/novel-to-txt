@@ -8,7 +8,8 @@
 - `lib/extractor.js` — 纯 JS 核心解析与清洗引擎（同时在页面 DOM 和单元测试中复用）：目录识别、正文章节抽取（Readability 风格文本密度启发式）、乱码/广告噪声过滤、章内分页（`下一页`）识别
 - `lib/txt-builder.js` — 纯 JS TXT 格式化组装器：UTF-8 输出、书名/作者头、章节排序去重、缺失章节占位、阅读器兼容章节标题规范化
 - `lib/html-dom.js` / `lib/node-crawler.js` — 无依赖纯 JS HTML 解析器与 Node 端全本抓取引擎
-- `dsh-bundle/` — DSH 插件包（`@local/novel-downloader`），注册 `download_novel_txt` 工具与 `/novel-downloader` Web 控制台
+- `package.json` / `cordis.patch.yml` — 仓库根目录自包含 DSH Bundle 清单（`@yanlingji8/novel-to-txt`），支持用 GitHub URL / `.tgz` 直接安装
+- `dsh-bundle/` — DSH 插件实现（`index.js` 注册 `download_novel_txt` 工具、`novel-to-txt` Skill 与 `/novel-downloader` Web 控制台；另保留兼容本地子目录挂载的元数据）
 - `scripts/build-userscript.mjs` / `userscript/novel-to-txt.user.js` — 从 `lib/` 单源生成手机/PC 通用的单文件油猴/Via 脚本
 - `icons/` — 16/48/128 PNG 图标
 - `tests/` — Node.js 自动化测试（覆盖核心解析、清洗、目录识别、TXT 组装、Node 端整本模拟抓取）

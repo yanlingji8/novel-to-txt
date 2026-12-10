@@ -1,0 +1,4 @@
+- insert:
+    - id: novel-downloader
+      name: '@yanlingji8/novel-to-txt'
+      config: {}

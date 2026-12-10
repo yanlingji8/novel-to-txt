@@ -1,18 +1,25 @@
 /**
- * DSH Host plugin for @local/novel-downloader.
+ * DSH Host plugin for novel-to-txt.
  * 1. Registers `download_novel_txt` agent tool (callable from Desktop & DSH-GO mobile sessions).
- * 2. Registers `/novel-downloader` HTTP routes on `ctx.webServer` (if mounted) so LAN/mobile
+ * 2. Registers bundled `novel-to-txt` skill via `ctx.skills` when mounted (so single-URL install includes the skill).
+ * 3. Registers `/novel-downloader` HTTP routes on `ctx.webServer` (if mounted) so LAN/mobile
  *    browsers can also submit novel URLs and download generated TXT files directly.
  */
 
 import { mkdir, readdir, readFile, stat } from "node:fs/promises";
 import { homedir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { downloadNovelFromUrl } from "../lib/node-crawler.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const SKILL_DIR = resolve(__dirname, "..", "skill");
+const SKILL_FILE = join(SKILL_DIR, "SKILL.md");
 
 export const name = "novel-downloader";
 export const inject = {
 	tools: { required: true },
+	skills: { required: false },
 	webServer: { required: false },
 	workingDirectory: { required: false },
 };
@@ -161,8 +168,77 @@ async function readJsonBody(req) {
 	return raw ? JSON.parse(raw) : {};
 }
 
+function parseSkillMarkdown(raw) {
+	const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(raw);
+	if (!match) return null;
+	const header = match[1];
+	const readField = (key) => {
+		const m = new RegExp(`^${key}\\s*:\\s*(.+)$`, "m").exec(header);
+		if (!m) return "";
+		return m[1].trim().replace(/^["']|["']$/g, "");
+	};
+	const skillName = readField("name") || "novel-to-txt";
+	const description = readField("description");
+	if (!description) return null;
+	return {
+		name: skillName,
+		description,
+		content: raw.slice(match[0].length).trim(),
+	};
+}
+
 export function apply(ctx, config = {}) {
 	const saveDir = config.outputDir ? resolve(config.outputDir) : DEFAULT_SAVE_DIR;
+
+	if (ctx.skills) {
+		ctx.effect(() =>
+			ctx.skills.registerProvider((control) => ({
+				name: "novel-downloader",
+				async list(options) {
+					try {
+						const raw = await readFile(SKILL_FILE, { encoding: "utf8", signal: options?.signal });
+						const parsed = parseSkillMarkdown(raw);
+						if (!parsed) return { candidates: [], complete: true };
+						return {
+							candidates: [
+								{
+									name: parsed.name,
+									description: parsed.description,
+									invocation: { modelInvocable: true, userInvocable: true },
+									provider: "novel-downloader",
+									source: "bundled",
+									rank: 600,
+									resourceBase: { kind: "directory", path: SKILL_DIR.replace(/\\/g, "/") },
+									locator: SKILL_FILE,
+								},
+							],
+							complete: true,
+						};
+					} catch (error) {
+						if (options?.signal?.aborted) throw error;
+						ctx.logger?.warn?.(`novel-downloader: failed to load skill: ${error?.message || error}`);
+						return { candidates: [], complete: true };
+					}
+				},
+				async get(candidate, options) {
+					const { rank: _rank, locator: _locator, ...summary } = candidate;
+					try {
+						const raw = await readFile(SKILL_FILE, { encoding: "utf8", signal: options?.signal });
+						const parsed = parseSkillMarkdown(raw);
+						if (!parsed) {
+							control.invalidate();
+							return undefined;
+						}
+						return { ...summary, content: parsed.content };
+					} catch (error) {
+						if (options?.signal?.aborted) throw error;
+						control.invalidate();
+						return undefined;
+					}
+				},
+			}))
+		);
+	}
 
 	ctx.effect(() =>
 		ctx.tools.register({

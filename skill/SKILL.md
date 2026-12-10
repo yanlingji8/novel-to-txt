@@ -6,7 +6,7 @@ description: 将网页小说（目录页或任意阅读页/连载帖）整本抓
 # 小说整本下载为 TXT (novel-to-txt)
 
 ## 核心原则（不要自己重造解析脚本）
-本机已安装启用 `@local/novel-downloader` 插件（提供 `download_novel_txt` 工具）与配套脚本，**优先直接调用工具**，不要临时写一套脆弱的爬虫。
+本机已安装启用 Novel to TXT 插件（提供 `download_novel_txt` 工具）与配套脚本，**优先直接调用工具**，不要临时写一套脆弱的爬虫。
 
 ## 执行步骤
 
